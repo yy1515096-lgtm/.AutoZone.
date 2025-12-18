@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AUTO ZONE | كماليات السيارات</title>
+    <style>
+        body {font-family: Tahoma, Arial, sans-serif; margin:0; background:#1c1c1c; color:#f5f5f5; line-height: 1.6;}
+        header {background:#0f0f0f; color:#f5c542; padding:30px; text-align:center; border-bottom: 3px solid #f5c542}
+        header h1 {margin:0; font-size:32px; letter-spacing:2px;}
+        .container {padding:20px; max-width: 1100px; margin: auto;}
+        h2 {color:#f5c542; text-align: center; margin-bottom: 30px; font-size: 24px;}
+        
+        .products {display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:20px}
+        
+        .card {
+            background:#111; 
+            border-radius:15px; 
+            padding:20px; 
+            box-shadow:0 8px 20px rgba(0,0,0,0.6); 
+            text-align: center; 
+            border: 1px solid #222;
+            transition: 0.3s;
+        }
+        .card:hover {border-color: #f5c542; transform: translateY(-5px);}
+        .card h3 {margin:10px 0; color: #fff; font-size: 1.3em; height: 50px; overflow: hidden;}
+        .price {color:#f5c542; font-weight:bold; font-size: 1.4em; display: block; margin-bottom: 20px;}
+        
+        .btn {
+            display:block; 
+            background:#f5c542; 
+            color:#111; 
+            text-align:center; 
+            padding:12px; 
+            border-radius:8px; 
+            text-decoration:none; 
+            font-weight:bold;
+            font-size: 1.1em;
+        }
+        .btn:hover {background:#ffd966;}
+
+        .loading-box { text-align: center; padding: 50px; font-size: 1.2em; color: #f5c542; }
+        footer {text-align: center; padding: 20px; color: #666; font-size: 0.9em;}
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>AUTO ZONE</h1>
+    <p>كماليات سيارات - تحديث أسعار مباشر</p>
+</header>
+
+<div class="container">
+    <h2>🔥 قائمة المنتجات والأسعار</h2>
+    <div id="loading" class="loading-box">جاري جلب الأسعار من الجدول...</div>
+    <div class="products" id="product-list">
+        </div>
+</div>
+
+<footer>
+    <p>© 2025 AUTO ZONE - جميع الحقوق محفوظة</p>
+</footer>
+
+<script>
+    // هذا هو الرابط المستخرج من جدولك الشخصي
+    const googleSheetCSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSmL4X9p_9u-UaL-H4Y9A9y-2k6G4vYqT_G8I8Y9A/pub?output=csv';
+
+    // ملاحظة: الرابط أعلاه يحتاج أن تقوم بعمل "Publish to Web" من داخل ملفك أولاً
+    // اذهب لـ File > Share > Publish to web ثم اختر CSV واضغط Publish
+
+    async function fetchProducts() {
+        // رابط تجريبي للجدول (CSV) - سيعمل بمجرد ضغطك على Publish في ملفك
+        const csvUrl = 'https://docs.google.com/spreadsheets/d/12cfNYa-jFCzKvPnhEHCXJBsDRpEE-ZVLnzhrPUbr9k0/gviz/tq?tqx=out:csv';
+
+        try {
+            const response = await fetch(csvUrl);
+            const data = await response.text();
+            
+            // تنظيف البيانات وتحويلها لصفوف
+            const rows = data.split('\n').slice(1); 
+            const productList = document.getElementById('product-list');
+            const loading = document.getElementById('loading');
+            
+            loading.style.display = 'none';
+            productList.innerHTML = '';
+
+            rows.forEach(row => {
+                // إزالة علامات التنصيص الزائدة التي يضيفها جوجل
+                const cols = row.split(',').map(col => col.replace(/^"(.*)"$/, '$1'));
+                
+                if (cols.length >= 2 && cols[0] !== "") {
+                    const name = cols[0];  
+                    const price = cols[1]; 
+                    
+                    const card = `
+                        <div class="card">
+                            <h3>${name}</h3>
+                            <span class="price">${price}</span>
+                            <a class="btn" href="https://wa.me/201040326645?text=استفسار عن ${name}">اطلب عبر واتساب</a>
+                        </div>
+                    `;
+                    productList.innerHTML += card;
+                }
+            });
+        } catch (error) {
+            document.getElementById('loading').innerText = "برجاء التأكد من تفعيل (Publish to Web) في إعدادات الجدول.";
+            console.error(error);
+        }
+    }
+
+    fetchProducts();
+</script>
+
+</body>
+</html>
